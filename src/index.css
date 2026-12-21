@@ -1,0 +1,252 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-bg: #0a0b10;
+  --color-surface: #11131b;
+  --color-surface-2: #171a24;
+  --color-line: rgb(255 255 255 / 0.09);
+  --color-fg: #eceef6;
+  --color-muted: #9ea4b9;
+  --color-accent: #5b8cff;
+  --color-violet: #8b5cf6;
+  --color-cyan: #22d3ee;
+  --color-ok: #34d399;
+
+  --font-display: 'Sora', 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'DM Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* ---------- Lenis ---------- */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/* ---------- Base ---------- */
+html {
+  color-scheme: dark;
+  scroll-padding-top: 6rem;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background-color: var(--color-bg);
+  color: var(--color-fg);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+/* ambient glow, fixed so it costs nothing on scroll */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(60rem 40rem at 85% -10%, rgb(91 140 255 / 0.14), transparent 60%),
+    radial-gradient(50rem 36rem at -10% 35%, rgb(139 92 246 / 0.11), transparent 60%),
+    radial-gradient(40rem 30rem at 70% 105%, rgb(34 211 238 / 0.07), transparent 60%);
+}
+
+::selection {
+  background: rgb(91 140 255 / 0.4);
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+  border-radius: 0.5rem;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+/* ---------- Components ---------- */
+@layer components {
+  .container-x {
+    @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
+  }
+
+  .section {
+    @apply relative py-24 sm:py-32;
+  }
+
+  .eyebrow {
+    @apply inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.18em] text-accent;
+  }
+  .eyebrow::before {
+    content: '';
+    @apply h-px w-6 bg-accent;
+  }
+
+  .section-title {
+    @apply mt-4 text-4xl font-bold leading-[1.05] sm:text-5xl lg:text-6xl;
+  }
+
+  .grad {
+    background-image: linear-gradient(100deg, #7ea2ff 0%, #a78bfa 55%, #22d3ee 110%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold transition duration-300 will-change-transform;
+  }
+  .btn-primary {
+    @apply bg-fg text-bg hover:-translate-y-0.5 hover:bg-white;
+    box-shadow: 0 10px 30px -10px rgb(255 255 255 / 0.35);
+  }
+  .btn-ghost {
+    @apply border border-line bg-white/[0.04] text-fg backdrop-blur hover:-translate-y-0.5 hover:border-white/25 hover:bg-white/[0.08];
+  }
+  .btn-accent {
+    @apply text-white hover:-translate-y-0.5;
+    background-image: linear-gradient(120deg, #5b8cff, #8b5cf6);
+    box-shadow: 0 12px 32px -12px rgb(91 140 255 / 0.8);
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-white/[0.04] px-3 py-1 text-xs font-medium text-fg/90;
+  }
+  .chip-dashed {
+    @apply border-dashed text-muted;
+  }
+
+  .card {
+    @apply relative rounded-3xl border border-line bg-surface/80 backdrop-blur-sm;
+  }
+  .card-hover {
+    @apply transition duration-500 hover:-translate-y-1 hover:border-white/20;
+  }
+}
+
+/* word-split headings (see lib/split.ts) */
+.w {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
+.wi {
+  display: inline-block;
+  will-change: transform;
+}
+
+/* tech marquee */
+.marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee 38s linear infinite;
+}
+.marquee:hover {
+  animation-play-state: paused;
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* hero floating chips */
+@keyframes floaty {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+.floaty {
+  animation: floaty 6s ease-in-out infinite;
+}
+
+/* pipeline flow dots */
+@keyframes dash {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+.flow {
+  stroke-dasharray: 4 8;
+  animation: dash 1.4s linear infinite;
+}
+
+/* mobile menu */
+.menu-panel {
+  clip-path: circle(0% at calc(100% - 2.5rem) 2.5rem);
+  visibility: hidden;
+  transition:
+    clip-path 0.7s cubic-bezier(0.76, 0, 0.24, 1),
+    visibility 0s linear 0.7s;
+}
+.menu-panel[data-open='true'] {
+  clip-path: circle(150% at calc(100% - 2.5rem) 2.5rem);
+  visibility: visible;
+  transition:
+    clip-path 0.7s cubic-bezier(0.76, 0, 0.24, 1),
+    visibility 0s;
+}
+.menu-item {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 0.5s ease,
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.menu-panel[data-open='true'] .menu-item {
+  opacity: 1;
+  transform: none;
+}
+
+/* skip link */
+.skip-link {
+  position: fixed;
+  left: 1rem;
+  top: -4rem;
+  z-index: 100;
+  border-radius: 9999px;
+  background: var(--color-fg);
+  color: var(--color-bg);
+  padding: 0.6rem 1rem;
+  font-weight: 600;
+  transition: top 0.2s;
+}
+.skip-link:focus {
+  top: 1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .marquee {
+    animation: none;
+  }
+}
