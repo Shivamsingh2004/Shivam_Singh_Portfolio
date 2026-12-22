@@ -41,6 +41,7 @@ export const education = {
   degree: 'B.Tech — Computer Science and Engineering',
   school: 'Noida International University, Greater Noida',
   period: '2022 – 2026',
+  cgpa: '7.5 / 10',
 }
 
 export const research = {

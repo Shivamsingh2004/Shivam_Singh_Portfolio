@@ -7,7 +7,12 @@ export const profile = {
   name: 'Shivam Singh',
   firstName: 'Shivam',
   role: 'AI & Full-Stack Developer',
-  roleLong: 'Software Developer & AI / GenAI Engineer',
+  roleLong: 'AI / Generative AI Developer | Software Engineer',
+  tagline:
+    'A developer portfolio centered on building practical AI-powered applications, integrating LLMs into software, and combining AI capabilities with strong full-stack foundations.',
+  positioning:
+    'Computer Science graduate focused on applied AI, Generative AI, LLM integration, and full-stack application development.',
+  coreThemes: ['Python', 'OpenAI API', 'LLMs', 'RAG', 'LangChain', 'React.js', 'Java / Spring Boot', 'APIs'],
   headline: 'Building intelligent applications with AI and modern software engineering.',
   intro:
     'I’m a Computer Science and Engineering graduate interested in applied AI and Generative AI. I build software experiences using modern web technologies and explore ways to integrate large language models into real-world applications. My interests include LLM integration, retrieval-augmented generation, AI-powered workflows, and full-stack development.',
@@ -35,12 +40,14 @@ export const about = {
   ],
 } as const
 
+/** Navigation per the brief: Home · About · AI Projects · Skills · Experience · Research · Education · Contact */
 export const navItems = [
   { id: 'home', label: 'Home' },
   { id: 'about', label: 'About' },
-  { id: 'projects', label: 'Projects' },
+  { id: 'projects', label: 'AI Projects' },
   { id: 'skills', label: 'Skills' },
   { id: 'experience', label: 'Experience' },
+  { id: 'research', label: 'Research' },
   { id: 'education', label: 'Education' },
   { id: 'contact', label: 'Contact' },
 ] as const

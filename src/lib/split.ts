@@ -4,7 +4,10 @@
  * from behind a mask. Text inside `.grad` spans keeps its gradient by moving the
  * class onto each inner word. Returns the inner spans and a restore function.
  */
-export function splitWords(el: HTMLElement): { words: HTMLElement[]; revert: () => void } {
+export function splitWords(
+  el: HTMLElement,
+  opts: { chars?: boolean } = {},
+): { words: HTMLElement[]; revert: () => void } {
   const original = el.innerHTML
   const label = el.textContent?.replace(/\s+/g, ' ').trim() ?? ''
   const words: HTMLElement[] = []
@@ -23,12 +26,23 @@ export function splitWords(el: HTMLElement): { words: HTMLElement[]; revert: () 
           const outer = document.createElement('span')
           outer.className = 'w'
           outer.setAttribute('aria-hidden', 'true')
-          const inner = document.createElement('span')
-          inner.className = `wi ${inheritClass}`.trim()
-          inner.textContent = part
-          outer.appendChild(inner)
+          if (opts.chars) {
+            // one mask per word, one sliding span per character
+            Array.from(part).forEach((ch) => {
+              const c = document.createElement('span')
+              c.className = `wi ${inheritClass}`.trim()
+              c.textContent = ch
+              outer.appendChild(c)
+              words.push(c)
+            })
+          } else {
+            const inner = document.createElement('span')
+            inner.className = `wi ${inheritClass}`.trim()
+            inner.textContent = part
+            outer.appendChild(inner)
+            words.push(inner)
+          }
           frag.appendChild(outer)
-          words.push(inner)
         })
         node.replaceChild(frag, child)
       } else if (child.nodeType === Node.ELEMENT_NODE) {

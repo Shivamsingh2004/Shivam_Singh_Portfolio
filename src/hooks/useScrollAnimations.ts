@@ -42,8 +42,8 @@ export function useScrollAnimations(): void {
         gsap.from(words, {
           yPercent: 115,
           duration: 1,
-          ease: 'power4.out',
-          stagger: 0.055,
+          ease: 'expo.out', // closest GSAP ease to cubic-bezier(0.16, 1, 0.3, 1)
+          stagger: 0.05,
           scrollTrigger: { trigger: el, start: 'top 88%', once: true },
         })
       })
@@ -51,7 +51,7 @@ export function useScrollAnimations(): void {
       // generic reveals
       gsap.utils.toArray<HTMLElement>('[data-reveal]').forEach((el) => {
         const kind = el.dataset.reveal || 'up'
-        const from: gsap.TweenVars = { opacity: 0, duration: 0.9, ease: 'power3.out' }
+        const from: gsap.TweenVars = { opacity: 0, duration: 1, ease: 'expo.out' }
         if (kind === 'up') from.y = 44
         if (kind === 'left') from.x = -48
         if (kind === 'right') from.x = 48
@@ -71,8 +71,8 @@ export function useScrollAnimations(): void {
         gsap.from(items, {
           opacity: 0,
           y: 36,
-          duration: 0.8,
-          ease: 'power3.out',
+          duration: 1,
+          ease: 'expo.out',
           stagger: 0.08,
           scrollTrigger: { trigger: group, start: 'top 85%', once: true },
         })

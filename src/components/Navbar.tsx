@@ -8,19 +8,11 @@ import { Logo } from './Logo'
 export default function Navbar() {
   const active = useActiveSection()
   const [open, setOpen] = useState(false)
-  const [scrolled, setScrolled] = useState(false)
   const toggleRef = useRef<HTMLButtonElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
   const wasOpen = useRef(false)
 
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24)
-    onScroll()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [])
-
-  // lock page scroll + make the page inert while the mobile menu is open
+  // lock page scroll + make the page inert while the menu is open
   useEffect(() => {
     const main = document.querySelector('main')
     const footer = document.querySelector('footer')
@@ -52,14 +44,6 @@ export default function Navbar() {
     }
   }, [open])
 
-  // close the menu if the viewport grows to desktop size
-  useEffect(() => {
-    const mq = window.matchMedia('(min-width: 1024px)')
-    const onChange = () => mq.matches && setOpen(false)
-    mq.addEventListener('change', onChange)
-    return () => mq.removeEventListener('change', onChange)
-  }, [])
-
   const go = useCallback((id: string) => {
     setOpen(false)
     // Lenis ignores scrollTo while stopped, so wake it before navigating
@@ -70,125 +54,107 @@ export default function Navbar() {
 
   return (
     <>
-      <header className="fixed inset-x-0 top-0 z-50">
-        <div className="container-x pt-4">
-          <nav
-            aria-label="Primary"
-            className={`flex items-center justify-between rounded-full border px-3 py-2 pl-4 transition duration-500 ${
-              scrolled ? 'border-line bg-bg/70 shadow-2xl shadow-black/40 backdrop-blur-xl' : 'border-transparent'
-            }`}
+      {/* Fixed header: difference blend keeps it legible over any background */}
+      <header className="fixed inset-x-0 top-0 z-50 text-white mix-blend-difference">
+        <div className="flex items-center justify-between px-6 py-6 sm:px-10">
+          <a
+            href="#home"
+            onClick={(e) => {
+              e.preventDefault()
+              go('home')
+            }}
+            aria-label="Shivam Singh — back to top"
           >
+            <Logo />
+          </a>
+
+          <div className="flex items-center gap-5">
             <a
-              href="#home"
-              onClick={(e) => {
-                e.preventDefault()
-                go('home')
-              }}
-              aria-label="Shivam Singh — back to top"
-              className="rounded-full"
+              href={profile.resume}
+              download="Shivam_Singh_Resume.pdf"
+              aria-label="Download resume (PDF)"
+              className="mono hidden items-center gap-2 text-xs sm:inline-flex"
             >
-              <Logo />
+              <Icon name="download" className="size-4" /> Resume
             </a>
-
-            <ul className="hidden items-center gap-1 lg:flex">
-              {navItems.map((item) => (
-                <li key={item.id}>
-                  <a
-                    href={`#${item.id}`}
-                    onClick={(e) => {
-                      e.preventDefault()
-                      go(item.id)
-                    }}
-                    aria-current={active === item.id ? 'location' : undefined}
-                    className={`relative rounded-full px-3.5 py-2 text-sm font-medium transition-colors ${
-                      active === item.id ? 'bg-white/10 text-fg' : 'text-muted hover:text-fg'
-                    }`}
-                  >
-                    {item.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-
-            <div className="flex items-center gap-2">
-              <a
-                href={profile.resume}
-                download="Shivam_Singh_Resume.pdf"
-                className="btn btn-ghost !min-h-10 px-4"
-                aria-label="Download resume (PDF)"
-              >
-                <Icon name="download" className="size-4" />
-                <span className="hidden sm:inline">Resume</span>
-              </a>
-              <button
-                ref={toggleRef}
-                type="button"
-                onClick={() => setOpen(true)}
-                aria-expanded={open}
-                aria-controls="mobile-menu"
-                aria-label="Open menu"
-                className="grid size-10 place-items-center rounded-full border border-line bg-white/[0.04] lg:hidden"
-              >
-                <Icon name="menu" className="size-5" />
-              </button>
-            </div>
-          </nav>
+            <button
+              ref={toggleRef}
+              type="button"
+              onClick={() => setOpen(true)}
+              aria-expanded={open}
+              aria-controls="site-menu"
+              aria-label="Open menu"
+              className="mono inline-flex items-center gap-3 text-xs"
+            >
+              <span className="hidden sm:inline">Menu</span>
+              <Icon name="plus" className="size-7" strokeWidth={1.5} />
+            </button>
+          </div>
         </div>
       </header>
 
-      {/* Mobile menu */}
+      {/* Full-screen menu */}
       <div
-        id="mobile-menu"
+        id="site-menu"
         role="dialog"
         aria-modal="true"
         aria-label="Site menu"
         data-open={open}
-        className="menu-panel fixed inset-0 z-[60] overflow-y-auto bg-bg/95 backdrop-blur-2xl lg:hidden"
+        className="menu-panel fixed inset-0 z-[60] overflow-y-auto bg-ink text-white"
       >
-        <div className="container-x flex min-h-full flex-col pb-10 pt-4">
-          <div className="flex items-center justify-between py-2 pl-1">
+        <div className="flex min-h-full flex-col px-6 pb-10 pt-6 sm:px-10">
+          <div className="flex items-center justify-between">
             <Logo />
             <button
               ref={closeRef}
               type="button"
               onClick={() => setOpen(false)}
               aria-label="Close menu"
-              className="grid size-10 place-items-center rounded-full border border-line bg-white/[0.06]"
+              className="mono inline-flex items-center gap-3 text-xs"
             >
-              <Icon name="close" className="size-5" />
+              <span className="hidden sm:inline">Close</span>
+              <Icon name="plus" className="size-7 rotate-45" strokeWidth={1.5} />
             </button>
           </div>
 
-          <ul className="mt-10 flex flex-1 flex-col justify-center gap-1">
+          <ul className="mt-10 flex flex-1 flex-col justify-center">
             {navItems.map((item, i) => (
-              <li key={item.id} className="menu-item" style={{ transitionDelay: open ? `${200 + i * 55}ms` : '0ms' }}>
+              <li
+                key={item.id}
+                className="menu-item border-b border-white/10"
+                style={{ transitionDelay: open ? `${250 + i * 60}ms` : '0ms' }}
+              >
                 <a
                   href={`#${item.id}`}
                   onClick={(e) => {
                     e.preventDefault()
                     go(item.id)
                   }}
-                  className="flex items-baseline gap-4 py-2 font-display text-4xl font-bold tracking-tight sm:text-5xl"
+                  aria-current={active === item.id ? 'location' : undefined}
+                  className={`group flex items-baseline gap-6 py-3 text-[clamp(2.25rem,6.5vw,5.5rem)] font-bold leading-none tracking-[-0.05em] transition-opacity duration-700 ease-studio sm:py-4 ${
+                    active === item.id ? '' : 'text-white/50 hover:text-white'
+                  }`}
                 >
-                  <span className="font-mono text-xs font-normal text-accent">0{i + 1}</span>
-                  <span className={active === item.id ? 'grad' : ''}>{item.label}</span>
+                  <span className="mono w-8 text-xs font-normal text-white/50">0{i + 1}</span>
+                  {item.label}
                 </a>
               </li>
             ))}
           </ul>
 
           <div
-            className="menu-item mt-8 flex flex-wrap items-center gap-3"
-            style={{ transitionDelay: open ? '620ms' : '0ms' }}
+            className="menu-item mono mt-8 flex flex-wrap items-center gap-x-8 gap-y-3 text-xs"
+            style={{ transitionDelay: open ? '800ms' : '0ms' }}
           >
-            <a href={profile.github} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
-              <Icon name="github" className="size-4" /> GitHub
+            <a href={profile.github} target="_blank" rel="noopener noreferrer">
+              GitHub<span className="sr-only"> (opens in a new tab)</span>
             </a>
-            <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
-              <Icon name="linkedin" className="size-4" /> LinkedIn
+            <a href={profile.linkedin} target="_blank" rel="noopener noreferrer">
+              LinkedIn<span className="sr-only"> (opens in a new tab)</span>
             </a>
-            <a href={`mailto:${profile.email}`} className="btn btn-ghost">
-              <Icon name="mail" className="size-4" /> Email
+            <a href={`mailto:${profile.email}`}>Email</a>
+            <a href={profile.resume} download="Shivam_Singh_Resume.pdf">
+              Resume (PDF)
             </a>
           </div>
         </div>

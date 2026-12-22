@@ -1,6 +1,6 @@
 # Shivam Singh — Portfolio
 
-Dark, responsive developer portfolio for an AI & Full-Stack developer.
+Bold editorial black-and-white portfolio for an AI & Full-Stack developer, with every project running live in a small embedded window.
 **React 19 · Vite 7 · TypeScript · Tailwind CSS v4 · GSAP + ScrollTrigger · Lenis**
 
 ## Run it
@@ -33,8 +33,9 @@ Requires Node 20.19+ (Vite 7).
 | Projects, live + code links, stack, descriptions | `src/data/projects.ts` |
 | Skills & tech stack | `src/data/skills.ts` |
 | Experience, education, research, credentials | `src/data/experience.ts` |
-| Colours, fonts, buttons, cards | `src/index.css` (`@theme` block) |
+| Colours, fonts, buttons | `src/index.css` (`@theme` block) |
 | Smooth scroll + scroll animations | `src/hooks/useSmoothScroll.ts`, `src/hooks/useScrollAnimations.ts` |
+| Live window, marquee, cursor | `src/components/LiveWindow.tsx`, `Marquee.tsx`, `Cursor.tsx` |
 | Resume PDF, favicon, social image | `public/` |
 
 ## Project links — status
@@ -60,21 +61,31 @@ If AI SAM is actually served from another address, change the two lines in `proj
 **Task Manager:** to show a GitHub button, add
 `code: { label: 'GitHub', href: '<repo url>' }` to its entry in `src/data/projects.ts`.
 
-## Adding real project screenshots
+## Live project windows
 
-Cards currently show a generated browser-frame preview, clearly labelled *Illustrative preview*.
-To use a real screenshot, save an image named after the project id in `src/assets/projects/`
-(`ai-sam.webp`, `resume-intellect.webp`, `delay-tolerant-networking.webp`, `task-manager.webp`,
-`cineverse.webp`, `spylt.webp`, `bfms.webp` — `.png`/`.jpg` also work). It replaces the preview
-automatically; ~1600×1000 works well.
+Each project card embeds the real site in a small browser-style window (`src/components/LiveWindow.tsx`):
+it loads lazily as it scrolls into view, is grayscale until hovered, and is non-interactive by default so
+page scrolling never gets trapped. **Interact** makes the window usable; the top-right arrow opens the site
+full size in a new tab. Until a site has loaded, a monochrome placeholder is shown.
+
+If a site sets `X-Frame-Options` / `frame-ancestors`, browsers refuse to embed it and the window stays blank
+or shows a browser error. That can only be fixed on that site; the arrow and **Live Demo** button always work.
+(The research paper at jsiar.com and bfms.co.in are the likeliest to refuse.)
+
+## Design system
+
+Per the supplied style prompt: Inter, pure #000 / #fff with #525252 and #737373 greys, `#0A0A0A` footer,
+mono uppercase metadata, `cubic-bezier(0.16, 1, 0.3, 1)` easing (>= 500ms) on every hover, 1px borders only,
+difference-blend fixed header and custom 32px cursor (fine pointers only), asymmetrical-radius marquee cards,
+word/letter mask reveals, and 30s pause-on-hover marquees. Edit tokens in the `@theme` block of `src/index.css`.
 
 ## Content notes (from your brief)
 
 - Recruiter-era roles (Droisys, Headfield) and recruitment skills are not included anywhere.
-- **CGPA is omitted** — the brief says to verify it first. Add it in `src/data/experience.ts` when confirmed.
+- **CGPA 7.5 / 10** is shown as supplied, but the brief says *"verify before publishing"*. Edit or remove it in `src/data/experience.ts` (`education.cgpa`) and `src/components/Education.tsx`.
 - LangChain, ChromaDB, Pinecone, RAG concepts and AI-agent basics are shown as *concept / exposure*
   (dashed chips). LangGraph is intentionally not listed.
-- The "Suggested next projects" in the brief are future ideas, so they are not on the site.
+- The four "Suggested next projects" appear in a black card labelled **Planned — not built yet** (`roadmap` in `src/data/projects.ts`); they are never presented as completed work.
 - `public/Shivam_Singh_Resume.pdf` was generated from the brief's content only. Replace it with
   your own resume by dropping a PDF at the same path.
 - The contact form has no backend: it opens the visitor's email app pre-filled.
@@ -84,4 +95,4 @@ automatically; ~1600×1000 works well.
 Skip link, semantic landmarks, visible focus rings, focus-trapped/inert mobile menu closable with Esc,
 `aria-current` on the active section, descriptive labels on every external link, and full
 `prefers-reduced-motion` support (Lenis and GSAP are skipped; content is shown immediately).
-Hero image is `fetchpriority=high` with responsive `srcset`; below-the-fold previews are lazy.
+Hero image is `fetchpriority=high` with responsive `srcset`; iframes and the About photo are lazy. The custom cursor only activates on mouse / trackpad devices.

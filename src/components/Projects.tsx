@@ -1,9 +1,10 @@
-import { projects, type Project } from '../data/projects'
+import { projects, roadmap, type Project } from '../data/projects'
+import { profile } from '../data/site'
 import { Icon } from './Icon'
-import { ProjectPreview } from './ProjectPreview'
+import { LiveWindow } from './LiveWindow'
 import { SectionHeading } from './SectionHeading'
 
-function Links({ project }: { project: Project }) {
+function Links({ project, light }: { project: Project; light?: boolean }) {
   return (
     <div className="flex flex-wrap items-center gap-3">
       {project.live && (
@@ -11,7 +12,7 @@ function Links({ project }: { project: Project }) {
           href={project.live.href}
           target="_blank"
           rel="noopener noreferrer"
-          className="btn btn-primary"
+          className={`btn ${light ? 'btn-light' : 'btn-solid'}`}
           aria-label={`${project.live.label}: ${project.title} (opens in a new tab)`}
         >
           {project.live.label} <Icon name="arrowUpRight" className="size-4" />
@@ -22,7 +23,7 @@ function Links({ project }: { project: Project }) {
           href={project.code.href}
           target="_blank"
           rel="noopener noreferrer"
-          className="btn btn-ghost"
+          className="btn btn-line"
           aria-label={`${project.code.label}: ${project.title} source code (opens in a new tab)`}
         >
           <Icon name="github" className="size-4" /> {project.code.label}
@@ -32,92 +33,85 @@ function Links({ project }: { project: Project }) {
   )
 }
 
-function StackChips({ items, max }: { items: string[]; max?: number }) {
-  const shown = max ? items.slice(0, max) : items
-  const hidden = max ? items.length - shown.length : 0
+function Stack({ items }: { items: string[] }) {
   return (
     <ul className="flex flex-wrap gap-2" aria-label="Tech stack">
-      {shown.map((s) => (
+      {items.map((s) => (
         <li key={s} className="chip">
           {s}
         </li>
       ))}
-      {hidden > 0 && (
-        <li className="chip chip-dashed" title={items.slice(max).join(', ')}>
-          +{hidden}
-        </li>
-      )}
     </ul>
   )
 }
 
-function FeaturedCard({ project, index }: { project: Project; index: number }) {
+/** Title / category / meta row separated by a 1px hairline, as in the studio style. */
+function MetaRow({ project, index }: { project: Project; index: number }) {
+  return (
+    <div className="flex items-baseline justify-between gap-4 border-t border-line pt-4">
+      <h3 id={`p-${project.id}`} className="text-2xl font-semibold leading-tight tracking-tight sm:text-[1.75rem]">
+        {project.title}
+      </h3>
+      <p className="mono shrink-0 text-right text-xs text-muted">
+        {project.category}
+        <span className="ml-3 text-subtle">0{index + 1}</span>
+      </p>
+    </div>
+  )
+}
+
+function Details({ project }: { project: Project }) {
+  return (
+    <>
+      <p className="mono mt-4 text-xs text-muted">{project.kicker}</p>
+      <p className="mt-4 text-lg leading-relaxed text-muted">{project.summary}</p>
+      <ul className="mt-5 space-y-2.5">
+        {project.highlights.map((h) => (
+          <li key={h} className="flex gap-3 text-[0.95rem] leading-relaxed">
+            <span className="mt-2.5 size-1 shrink-0 rounded-full bg-black" aria-hidden="true" />
+            {h}
+          </li>
+        ))}
+      </ul>
+      <div className="mt-6">
+        <Stack items={project.stack} />
+      </div>
+      <div className="mt-7">
+        <Links project={project} />
+        {project.note && <p className="mono mt-4 text-[0.7rem] normal-case tracking-normal text-subtle">{project.note}</p>}
+      </div>
+    </>
+  )
+}
+
+/** Large two-column feature: live window beside the story. */
+function Featured({ project, index }: { project: Project; index: number }) {
   const flip = index % 2 === 1
   return (
     <article
+      id={`project-${project.id}`}
       data-reveal="up"
       aria-labelledby={`p-${project.id}`}
-      className="card card-hover grid items-center gap-8 p-4 sm:p-6 lg:grid-cols-2 lg:gap-12 lg:p-8"
+      className="grid min-w-0 grid-cols-1 items-start gap-8 border-t border-black pt-8 md:col-span-2 lg:grid-cols-12 lg:gap-14"
     >
-      <div className={flip ? 'lg:order-2' : ''}>
-        <ProjectPreview project={project} />
+      <div className={`min-w-0 lg:col-span-7 ${flip ? 'lg:order-2' : ''}`}>
+        <LiveWindow project={project} />
       </div>
-
-      <div>
-        <p className="flex items-center gap-3 font-mono text-xs uppercase tracking-[0.16em] text-muted">
-          <span className="text-accent">0{index + 1}</span>
-          <span className="h-px w-8 bg-line" />
-          {project.category}
-        </p>
-        <h3 id={`p-${project.id}`} className="mt-4 text-4xl font-bold sm:text-5xl">
-          {project.title}
-        </h3>
-        <p className="mt-1 font-display text-lg text-accent">{project.kicker}</p>
-        <p className="mt-5 leading-relaxed text-muted">{project.summary}</p>
-
-        <ul className="mt-5 space-y-3">
-          {project.highlights.map((h) => (
-            <li key={h} className="flex gap-3 text-sm leading-relaxed text-fg/85">
-              <Icon name="check" className="mt-0.5 size-4 shrink-0 text-ok" />
-              <span>{h}</span>
-            </li>
-          ))}
-        </ul>
-
-        <div className="mt-6">
-          <StackChips items={project.stack} />
-        </div>
-        <div className="mt-7">
-          <Links project={project} />
-          {project.note && <p className="mt-3 text-xs text-muted">{project.note}</p>}
-        </div>
+      <div className={`min-w-0 lg:col-span-5 ${flip ? 'lg:order-1' : ''}`}>
+        <MetaRow project={project} index={index} />
+        <Details project={project} />
       </div>
     </article>
   )
 }
 
-function ProjectCard({ project, span }: { project: Project; span: string }) {
+function Card({ project, index }: { project: Project; index: number }) {
   return (
-    <article
-      data-item
-      aria-labelledby={`p-${project.id}`}
-      className={`card card-hover flex flex-col p-4 sm:p-5 ${span}`}
-    >
-      <ProjectPreview project={project} />
-      <div className="flex flex-1 flex-col px-1 pb-1 pt-5">
-        <p className="font-mono text-[0.68rem] uppercase tracking-[0.16em] text-accent">{project.category}</p>
-        <h3 id={`p-${project.id}`} className="mt-2 text-2xl font-bold leading-tight">
-          {project.title}
-        </h3>
-        <p className="mt-1 text-sm text-muted">{project.kicker}</p>
-        <p className="mt-4 flex-1 text-sm leading-relaxed text-fg/80">{project.summary}</p>
-        <div className="mt-5">
-          <StackChips items={project.stack} max={4} />
-        </div>
-        <div className="mt-6">
-          <Links project={project} />
-          {project.note && <p className="mt-3 text-xs text-muted">{project.note}</p>}
-        </div>
+    <article id={`project-${project.id}`} data-item aria-labelledby={`p-${project.id}`} className="flex min-w-0 flex-col">
+      <LiveWindow project={project} />
+      <div className="mt-6">
+        <MetaRow project={project} index={index} />
+        <Details project={project} />
       </div>
     </article>
   )
@@ -131,41 +125,58 @@ export default function Projects() {
     <section id="projects" aria-labelledby="projects-title" className="section">
       <div className="container-x">
         <SectionHeading
-          eyebrow="Featured projects"
+          index="02"
+          eyebrow="AI projects"
           id="projects-title"
-          intro="AI integration comes first — then the full-stack and frontend work that supports it. Every demo and repository below opens in a new tab."
+          intro="Every project runs live in its own small window below, so you can see the real thing without leaving the page. Hit Interact to use it, or the arrow to open it full size. AI integration comes first."
         >
-          Things I’ve built with <span className="grad">AI &amp; code.</span>
+          Selected work, <span className="text-subtle">running live.</span>
         </SectionHeading>
 
-        <div className="mt-14 space-y-8">
+        <div className="mt-20 grid grid-cols-1 gap-x-10 gap-y-24 md:grid-cols-2">
           {featured.map((p, i) => (
-            <FeaturedCard key={p.id} project={p} index={i} />
+            <Featured key={p.id} project={p} index={i} />
           ))}
         </div>
 
-        <div className="mt-20 flex items-end justify-between gap-6">
-          <h3 data-reveal="up" className="font-display text-2xl font-bold sm:text-3xl">
-            More work
-          </h3>
-          <a
-            data-reveal="fade"
-            href="https://github.com/Shivamsingh2004"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-muted transition-colors hover:text-fg"
-          >
-            All repositories on GitHub <Icon name="arrowUpRight" className="size-4" />
-            <span className="sr-only"> (opens in a new tab)</span>
-          </a>
-        </div>
-
-        <div data-stagger className="mt-8 grid gap-6 md:grid-cols-6">
+        <div className="mt-24 grid grid-cols-1 gap-x-10 gap-y-20 md:grid-cols-2" data-stagger>
           {others.map((p, i) => (
-            // 3 + 2 layout on large screens: first three cards span 2 of 6 columns, last two span 3
-            <ProjectCard key={p.id} project={p} span={i < 3 ? 'md:col-span-3 lg:col-span-2' : 'md:col-span-3'} />
+            <Card key={p.id} project={p} index={featured.length + i} />
           ))}
+
+          {/* planned work, clearly labelled as not built */}
+          <aside
+            data-item
+            aria-labelledby="roadmap-title"
+            className="rounded-tr-[100px] rounded-bl-xl rounded-br-xl rounded-tl-xl bg-ink p-8 text-white sm:p-10"
+          >
+            <p className="mono text-xs text-white/60">Planned — not built yet</p>
+            <h3 id="roadmap-title" className="mt-4 text-3xl font-bold leading-none tracking-[-0.05em]">
+              Next on the list
+            </h3>
+            <p className="mt-4 text-sm text-white/60">
+              Future portfolio ideas to deepen AI positioning. These are not completed projects.
+            </p>
+            <ol className="mt-8 divide-y divide-white/10 border-y border-white/10">
+              {roadmap.map((r, i) => (
+                <li key={r.title} className="grid gap-1 py-4 sm:grid-cols-[2.5rem_1fr]">
+                  <span className="mono text-xs text-white/50">0{i + 1}</span>
+                  <div>
+                    <p className="font-semibold">{r.title}</p>
+                    <p className="mt-1 text-sm leading-relaxed text-white/60">{r.text}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </aside>
         </div>
+
+        <p className="mono mt-16 text-xs text-muted">
+          More on{' '}
+          <a href={profile.github} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
+            GitHub<span className="sr-only"> (opens in a new tab)</span>
+          </a>
+        </p>
       </div>
     </section>
   )
